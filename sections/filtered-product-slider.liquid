@@ -44,8 +44,10 @@
   {% assign customer_matched_tags_array = customer_matched_tags | split: "||" %}
 
   {% if customer and customer_matched_tags != "" %}
-      {% assign products = collections[section.settings.collection].products %}
+      {% assign products = section.settings.collection.products %}
       {% assign product_count = 0 %}
+      
+      <!-- DEBUG: matched_tags={{ customer_matched_tags }}, total_products={{ products.size }}, collection={{ section.settings.collection.title }} -->
       
       <!-- Verificar el diseño seleccionado -->
       {% if section.settings.layout_style == 'carousel' %}
