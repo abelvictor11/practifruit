@@ -38,7 +38,7 @@
 <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick.min.css"/>
 <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick-theme.min.css"/>
 
-<div class="filtered-product-slider">
+<div class="filtered-product-slider" id="fps-{{ section.id }}">
   {% capture customer_matched_tags %}{% render 'customer-tag-match' %}{% endcapture %}
   {% assign customer_matched_tags = customer_matched_tags | strip %}
   {% assign customer_matched_tags_array = customer_matched_tags | split: "||" %}
@@ -47,19 +47,20 @@
       {% assign products = section.settings.collection.products %}
       {% assign product_count = 0 %}
       
-      <!-- DEBUG: matched_tags={{ customer_matched_tags }}, total_products={{ products.size }}, collection={{ section.settings.collection.title }} -->
-      
       <!-- Verificar el diseño seleccionado -->
       {% if section.settings.layout_style == 'carousel' %}
         <div class="slider">
           {% for product in products %}
-            {% assign product_tags = product.tags | join: ',' | downcase %}
             {% assign product_tag_match = false %}
-            {% for ctag in customer_matched_tags_array %}
-              {% if product_tags contains ctag %}
-                {% assign product_tag_match = true %}
-                {% break %}
-              {% endif %}
+            {% for ptag in product.tags %}
+              {% assign ptag_lower = ptag | downcase %}
+              {% for ctag in customer_matched_tags_array %}
+                {% if ptag_lower == ctag %}
+                  {% assign product_tag_match = true %}
+                  {% break %}
+                {% endif %}
+              {% endfor %}
+              {% if product_tag_match %}{% break %}{% endif %}
             {% endfor %}
             {% if product_tag_match %}
               {% if product_count < 20 %}
@@ -74,13 +75,16 @@
       {% elsif section.settings.layout_style == 'list' %}
         <div class="list-layout">
           {% for product in products %}
-            {% assign product_tags = product.tags | join: ',' | downcase %}
             {% assign product_tag_match = false %}
-            {% for ctag in customer_matched_tags_array %}
-              {% if product_tags contains ctag %}
-                {% assign product_tag_match = true %}
-                {% break %}
-              {% endif %}
+            {% for ptag in product.tags %}
+              {% assign ptag_lower = ptag | downcase %}
+              {% for ctag in customer_matched_tags_array %}
+                {% if ptag_lower == ctag %}
+                  {% assign product_tag_match = true %}
+                  {% break %}
+                {% endif %}
+              {% endfor %}
+              {% if product_tag_match %}{% break %}{% endif %}
             {% endfor %}
             {% if product_tag_match %}
               {% if product_count < 20 %}
@@ -107,8 +111,9 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick.min.js"></script>
 <script>
   $(document).ready(function(){
-    if ($('.slider').length) {
-      $('.slider').slick({
+    var $slider = $('#fps-{{ section.id }} .slider');
+    if ($slider.length && $slider.children().length > 0) {
+      $slider.slick({
         infinite: true,
         slidesToShow: 5,
         slidesToScroll: 1,

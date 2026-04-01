@@ -25,10 +25,12 @@
 
 {%- for product in collections[collection.handle].products limit: end -%}
     {%- if forloop.index >= start -%}
-        {% assign product_tags_lower = product.tags | join: ',' | downcase %}
+        {% assign product_tags_lower = product.tags | join: '|||' | downcase | prepend: '|||' | append: '|||' %}
         {% assign product_tag_match = false %}
         {% for ctag in customer_matched_tags_array %}
-          {% if product_tags_lower contains ctag %}
+          {% assign ctag_delimited = '|||' | append: ctag | append: '|||' %}
+
+          {% if product_tags_lower contains ctag_delimited %}
             {% assign product_tag_match = true %}
             {% break %}
           {% endif %}
