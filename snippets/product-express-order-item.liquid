@@ -1,0 +1,166 @@
+{%- assign on_sale = false -%}
+{%- if product.variants[0].compare_at_price > product.variants[0].price -%}
+  {%- assign on_sale = true -%}
+{%- endif -%}
+{%- assign sold_out = true -%}
+{%- if product.available -%}
+  {%- assign sold_out = false -%}
+{%- endif -%}
+
+<div class="inner product-item{% if sold_out %} sold-out{% endif %}{% if on_sale %} on-sale{% endif %}" data-product-id="product-{{ product.id }}">
+    <div class="inner-top">
+        <div class="column col-img text-center">
+            <div class="product-top">
+                <div class="product-image{% if product.images.size > 1 and settings.image_swap %} image-swap{% endif %}">
+                    <a href="{{ product.url | within: collection }}" class="product-grid-image" data-collections-related="/collections/{{collection.handle}}?view=related">
+                        {%- assign img_pr = product.featured_image.src | product_img_url: '200x' -%}
+                        {%- assign img_0 = product.images[0].src | product_img_url: '200x' -%}
+                        {%- assign img_1 = product.images[1].src | product_img_url: '200x' -%}
+                        {%- assign height_0 = 90 | divided_by: product.images[0].aspect_ratio | round -%}
+                        {%- assign height_1 = img_1.width | divided_by: img_1.aspect_ratio | round -%}
+                        {%- assign height_pr = 90 | divided_by: product.featured_image.aspect_ratio | round -%}
+                        {%- if product.images.size > 1 and settings.image_swap -%}
+                        <img src="{{ img_0 }}" alt="{{ product.images[0].alt | escape }}" class="images-one lazyload" data-src="{{ img_0 }}" data-widths="[180, 360, 540, 720, 900, 1080, 1296, 1512, 1728, 2048]" data-aspectratio="{{ product.featured_image.aspect_ratio }}" data-sizes="auto" width="90" height="{{height_0}}">
+                        <span class="images-two"><img src="{{ img_1 }}" alt="{{ product.images[1].alt | escape }}" class="lazyload" data-src="{{ img_1 }}" data-widths="[180, 360, 540, 720, 900, 1080, 1296, 1512, 1728, 2048]" data-aspectratio="{{ product.featured_image.aspect_ratio }}" data-sizes="auto" width="{{img_1.width}}" height="{{height_1}}"></span>
+                        {%- else -%}
+                        <img src="{{ img_pr }}" alt="{{ product.featured_image.alt | escape }}" data-src="{{ img_pr }}" class="lazyload" data-widths="[180, 360, 540, 720, 900, 1080, 1296, 1512, 1728, 2048]" data-aspectratio="{{ product.featured_image.aspect_ratio }}" data-sizes="auto" width="90" height="{{height_pr}}">
+                        {%- endif -%}
+                    </a>
+
+                    {%- if settings.show_badge -%}
+                        {% render 'product-badge',
+                            product: product,
+                            class: 'card__badge',
+                            badge_detail: true,
+                            serial: serial
+                        %}
+                    {%- endif -%}
+                </div>
+            </div>
+        </div>
+        <div class="column col-prod">
+            {%- if settings.show_vendor -%}
+            <div class="product-vendor">{{ product.vendor | link_to_vendor }}</div>
+            {%- endif -%}
+
+            <a class="product-title" href="{{ product.url | within: collection }}"><span class="text">{{ product.title | escape }}{% if variant_selected != blank %} <span data-change-title> - {{ variant_selected }}</span>{% endif %}</span></a>
+        </div>
+        <div class="column col-price text-center">
+            <div class="card-price">
+                {% render 'price',
+                    product: product,
+                    price_class: '',
+                    hasCountdown: hasCountdown
+                %}
+            </div>
+        </div>
+  
+        <div class="column col-options text-center">
+            {% assign variantCount = product.variants | size %}
+            {% render 'add-to-cart-form',
+                product: product,
+                id: 'form-' | append: product.id,
+                position: 'inside',
+                sectionId: sectionId %}
+            <div class="feedback-text" style="display:none;"></div>
+        </div>
+    </div>
+</div>
+<div class="product-options" id="product-options-{{ product.id }}">
+    {% for variant in product.variants %}
+    <div class="options-items" id="variant-{{variant.id}}">
+        <div class="column col-img text-center"></div>
+        <div class="column col-prod">
+            {%- if variant.image.size != blank -%}
+            {%- assign height = 56 | divided_by: variant.image.aspect_ratio | round -%}
+            <img src="{{ variant.image.src | product_img_url: '56x' }}" alt="{{ variant.image.src | escape }}" width="56" height="{{height}}">
+            {%- else -%}
+            {%- assign height = 56 | divided_by: product.featured_image.aspect_ratio | round -%}
+            <img src="{{ product.featured_image.src | product_img_url: '56x' }}" alt="{{ product.featured_image.src | escape }}" width="56" height="{{height}}">
+            {%- endif -%}
+            <span class="options-title">{{ variant.title }}</span>
+        </div>
+        <div class="column col-price text-center">
+            <div class="card-price">{{ variant.price | money }}</div>
+        </div>
+        <div class="column col-options text-center">
+            {% render 'add-to-cart-form',
+                product: product,
+                id: 'form-' | append: variant.id,
+                position: 'inside',
+                sectionId: sectionId %}
+            <div class="feedback-text" style="display:none;"></div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+$(document).ready(function() {
+    // AJAX Add to Cart
+    $('form.variants').on('submit', function(event) {
+        event.preventDefault();
+        
+        var form = $(this);
+        var formData = form.serialize();
+        
+        // Show the loading spinner
+        $('.spinner').show();
+        
+        $.ajax({
+            type: 'POST',
+            url: form.attr('action'),
+            data: formData,
+            dataType: 'json',
+            success: function(response) {
+                // Hide the loading spinner
+                $('.spinner').hide();
+
+                // Show a success message or update the cart
+                form.find('.feedback-text').text('Producto añadido al carrito').show().delay(3000).fadeOut();
+                
+                // Update the cart icon or quantity
+                updateCartIcon();
+                
+                // Refresh the page
+                window.location.reload();
+            },
+            error: function(response) {
+                // Hide the loading spinner
+                $('.spinner').hide();
+                
+                // Show an error message
+                form.find('.feedback-text').text('Hubo un error al añadir el producto al carrito').show().delay(3000).fadeOut();
+            }
+        });
+    });
+
+    function updateCartIcon() {
+        $.ajax({
+            url: '/cart.js',
+            dataType: 'json',
+            success: function(cart) {
+                var cartCount = cart.item_count;
+                $('.cart-icon .cart-count').text(cartCount);
+            }
+        });
+    }
+
+    // Increment and decrement quantity
+    $('[data-plus-quantity]').click(function() {
+        var input = $(this).siblings('input[name="quantity"]');
+        var currentVal = parseInt(input.val());
+        if (!isNaN(currentVal)) {
+            input.val(currentVal + 1);
+        }
+    });
+
+    $('[data-minus-quantity]').click(function() {
+        var input = $(this).siblings('input[name="quantity"]');
+        var currentVal = parseInt(input.val());
+        if (!isNaN(currentVal) && currentVal > 1) {
+            input.val(currentVal - 1);
+        }
+    });
+});
+</script>

@@ -1,0 +1,27 @@
+{%- comment %}
+    Author: BSS B2B Login
+
+    DO NOT MODIFY. The contents of BSS B2B Login 
+    will overwrite any changes in the next update.
+
+    Updated at: Fri Nov 01 2024
+{% endcomment -%}
+
+            {% if template == "customers/register" %}
+                {% assign isApplyForceLogin = true %}
+                {% capture content_for_layout %}
+                    <div id="bsscommerce-ltap-disable-registration">null</div>
+                {% endcapture %}
+            {% endif %}
+            <style>
+                #customer_register_link,
+                .customer-login__register,
+                .account--register,
+                #customer_login .customer__link--centered,
+                #customer_login .Link--secondary, 
+                .customer-login .button.btn-secondary ~ .hr-or,
+                .customer-login .button.btn-secondary ~ .accounts__create-customer {
+                    display: none !important;
+                }
+            </style>
+            

@@ -1,0 +1,283 @@
+<!-- sections/filtered-product-slider.liquid -->
+{% schema %}
+{
+  "name": "Product Slider",
+  "settings": [
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "select",
+      "id": "layout_style",
+      "label": "Layout Style",
+      "options": [
+        {
+          "value": "carousel",
+          "label": "Carousel"
+        },
+        {
+          "value": "list",
+          "label": "List"
+        }
+      ],
+      "default": "carousel"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Slider",
+      "category": "Custom"
+    }
+  ]
+}
+{% endschema %}
+
+<!-- Agregar los estilos de Slick -->
+<link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick.min.css"/>
+<link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick-theme.min.css"/>
+
+<div class="filtered-product-slider">
+  {% capture customer_matched_tags %}{% render 'customer-tag-match' %}{% endcapture %}
+  {% assign customer_matched_tags = customer_matched_tags | strip %}
+  {% assign customer_matched_tags_array = customer_matched_tags | split: "||" %}
+
+  {% if customer and customer_matched_tags != "" %}
+      {% assign products = collections[section.settings.collection].products %}
+      {% assign product_count = 0 %}
+      
+      <!-- Verificar el diseño seleccionado -->
+      {% if section.settings.layout_style == 'carousel' %}
+        <div class="slider">
+          {% for product in products %}
+            {% assign product_tags = product.tags | join: ',' | downcase %}
+            {% assign product_tag_match = false %}
+            {% for ctag in customer_matched_tags_array %}
+              {% if product_tags contains ctag %}
+                {% assign product_tag_match = true %}
+                {% break %}
+              {% endif %}
+            {% endfor %}
+            {% if product_tag_match %}
+              {% if product_count < 20 %}
+                <div class="product-card">
+                  {% render 'product-card-02', product_card_product: product %}
+                </div>
+                {% assign product_count = product_count | plus: 1 %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% elsif section.settings.layout_style == 'list' %}
+        <div class="list-layout">
+          {% for product in products %}
+            {% assign product_tags = product.tags | join: ',' | downcase %}
+            {% assign product_tag_match = false %}
+            {% for ctag in customer_matched_tags_array %}
+              {% if product_tags contains ctag %}
+                {% assign product_tag_match = true %}
+                {% break %}
+              {% endif %}
+            {% endfor %}
+            {% if product_tag_match %}
+              {% if product_count < 20 %}
+                <div class="product-item express-order-item">
+                  {% render 'product-card-02', product_card_product: product %}
+                </div>
+                {% assign product_count = product_count | plus: 1 %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
+      
+  {% elsif customer and customer_matched_tags == "" %}
+    <p>No tienes permisos para ver estos productos.</p>
+  {% else %}
+    <p>Por favor, <a href="/account/login">inicia sesión</a> para ver los productos.</p>
+  {% endif %}
+</div>
+
+
+<!-- Agregar los scripts de Slick -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick.min.js"></script>
+<script>
+  $(document).ready(function(){
+    if ($('.slider').length) {
+      $('.slider').slick({
+        infinite: true,
+        slidesToShow: 5,
+        slidesToScroll: 1,
+        responsive: [
+          {
+      breakpoint: 1281,
+      settings: {
+        slidesToShow: 4,
+        slidesToScroll: 3
+      }
+    },
+          {
+      breakpoint: 768,
+      settings: {
+        slidesToShow: 2,
+        slidesToScroll: 1
+      }
+          },
+          {
+            breakpoint: 480,
+            settings: {
+              slidesToShow: 1,
+              slidesToScroll: 1
+            }
+          }
+        ]
+      });
+    }
+
+    // AJAX Add to Cart
+    function ajaxAddToCart(form) {
+      var formData = form.serialize();
+
+      $.ajax({
+        type: 'POST',
+        url: form.attr('action'),
+        data: formData,
+        dataType: 'json',
+        success: function(response) {
+          // Mostrar un mensaje de éxito
+          form.find('.feedback-text').text('Producto añadido al carrito').show().delay(3000).fadeOut();
+          // Actualizar el icono del carrito o la cantidad
+          updateCartIcon();
+        },
+        error: function(response) {
+          // Mostrar un mensaje de error
+          form.find('.feedback-text').text('Hubo un error al añadir el producto al carrito').show().delay(3000).fadeOut();
+        }
+      });
+    }
+
+    $('form.variants').on('submit', function(event) {
+      event.preventDefault();
+      var form = $(this);
+      ajaxAddToCart(form);
+    });
+
+    function updateCartIcon() {
+      $.ajax({
+        url: '/cart.js',
+        dataType: 'json',
+        success: function(cart) {
+          var cartCount = cart.item_count;
+          $('.cart-icon .cart-count').text(cartCount);
+        }
+      });
+    }
+
+    // Cantidad de incremento y decremento
+    $('[data-plus-quantity]').click(function() {
+      var input = $(this).siblings('input[name="quantity"]');
+      var currentVal = parseInt(input.val());
+      if (!isNaN(currentVal)) {
+        input.val(currentVal + 1);
+      }
+    });
+
+    $('[data-minus-quantity]').click(function() {
+      var input = $(this).siblings('input[name="quantity"]');
+      var currentVal = parseInt(input.val());
+      if (!isNaN(currentVal) && currentVal > 1) {
+        input.val(currentVal - 1);
+      }
+    });
+  });
+</script>
+
+<style>
+.express-order-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.express-order-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px;
+    background: #f9f9f9;
+    border-radius: 10px;
+}
+
+.product-column {
+    flex: 1;
+    padding: 0 10px;
+}
+
+.product-image img {
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.product-details h3, .product-details p {
+    margin: 0 0 10px;
+}
+
+.product-price p {
+    margin: 0;
+}
+
+.quantity-input {
+    width: 50px;
+    margin-right: 10px;
+}
+
+.feedback-text {
+    margin-top: 10px;
+    color: green;
+}
+
+.button.add-to-cart-btn {
+    background-color: #28a745;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+.button.add-to-cart-btn:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+}
+
+.quantity-group {
+    display: flex;
+    align-items: center;
+}
+
+.quantity-btn {
+    background: #ddd;
+    border: none;
+    padding: 5px 10px;
+    cursor: pointer;
+}
+
+@media only screen and (max-width: 600px) {
+    .express-order-item h3 {
+        font-size: 1rem;
+    }
+    .product-column.product-image {
+        min-width: 30% !important;
+    }
+    .product-column.product-price {
+        display: none;
+    }
+    .quantity-input {
+        margin-right: 0px;
+    }
+}
+</style>

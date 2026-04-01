@@ -1,0 +1,71 @@
+<!-- templates/collection.custom.liquid -->
+
+{% include 'filtered-product-slider-list' %}
+
+<link rel="stylesheet" href="{{ 'filtered-product-slider.css' | asset_url }}">
+
+{% capture customer_matched_tags %}{% render 'customer-tag-match' %}{% endcapture %}
+{% assign customer_matched_tags = customer_matched_tags | strip %}
+{% assign customer_matched_tags_array = customer_matched_tags | split: "||" %}
+
+{% if customer == null %}
+  <div class="collection-main-content">
+    <h2>Por favor, <a href="/account/login">inicia sesión</a> para ver los productos.</h2>
+  </div>
+{% elsif customer_matched_tags == "" %}
+  <div class="collection-main-content">
+    <h2>No tienes permisos para ver estos productos.</h2>
+  </div>
+{% else %}
+<div class="collection-main-content">
+  <div id="filtered-product-slider">
+    {% for product in collection.products %}
+      {% assign product_tags_lower = product.tags | join: ',' | downcase %}
+      {% assign product_tag_match = false %}
+      {% for ctag in customer_matched_tags_array %}
+        {% if product_tags_lower contains ctag %}
+          {% assign product_tag_match = true %}
+          {% break %}
+        {% endif %}
+      {% endfor %}
+      {% if product_tag_match %}
+      <div class="product-item express-order-item">
+        <div class="product-column product-image">
+          <a href="{{ product.url }}">
+            <img src="{{ product.featured_image | img_url: '300x300' }}" alt="{{ product.title }}">
+          </a>
+        </div>
+        <div class="product-column product-details">
+          <h3>{{ product.vendor }}</h3>
+          <p>{{ product.title }}</p>
+        </div>
+        <div class="product-column product-price">
+          <p>{{ product.price | money }}</p>
+        </div>
+        <div class="product-column product-quantity">
+          <form action="/cart/add" method="post" class="variants" id="product-form-{{ product.id }}">
+            {% if product.available %}
+              <input type="hidden" name="id" value="{{ product.variants.first.id }}">
+              <div class="quantity-group">
+                <button type="button" class="quantity-btn minus" data-minus-quantity>-</button>
+                <input type="number" name="quantity" value="1" min="1" class="quantity-input">
+                <button type="button" class="quantity-btn plus" data-plus-quantity>+</button>
+              </div>
+              <button class="button add-to-cart-btn" type="submit">Añadir</button>
+            {% else %}
+              <button class="button add-to-cart-btn" type="submit" disabled>Agotado</button>
+            {% endif %}
+          </form>
+          <div class="feedback-text" style="display:none;"></div>
+        </div>
+      </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<!-- Include the JavaScript file -->
+<script src="{{ 'filtered-product-slider.js' | asset_url }}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick.min.js"></script>

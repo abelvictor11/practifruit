@@ -1,0 +1,64 @@
+<div class="list-categories list-categories-03" data-limit="{{ limit }}">
+    <div class="halo-row halo-row--masonry column-{{ item_per_row }} column-mobile-{{ item_per_row_mb }}">
+        {%- if type == 'all' -%}
+            {%- liquid
+                case sort
+                    when 'products_high' or 'products_low'
+                        assign collections = collections | sort: 'all_products_count'
+                    when 'date' or 'date_reversed'
+                        assign collections = collections | sort: 'published_at'
+                endcase
+
+                if sort == 'products_high' or sort == 'date_reversed' or sort == 'alphabetical_reversed'
+                    assign collections = collections | reverse
+                endif
+            -%}
+            {%- for collection in collections -%}{% comment %}start BSS Commerce Hide Price{% endcomment %}{% assign bsshp = product | default: prod | default: item | default: recommendation %}{% assign collec = 0 %}{% assign collec_id_custom = 0 %}{% if collection %}{% assign collec = collection %}{% elsif block.settings.collection %}{% assign collec = block.settings.collection %}{% else if section.settings.collection %}{% assign collec = section.settings.collection %}{% endif %}{% capture hide_product %}{% render 'bsscommerce-hide-product', product: bsshp, collection: collec, collec_id_custom: collec_id_custom %}{% endcapture %}{% if hide_product contains "true" %}{{ hide_product | strip | replace: "true", "" }}{% continue %}{% endif %}{% comment %}end BSS Commerce Hide Price{% endcomment %}
+                {%- if collection.url != routes.all_products_collection_url -%}
+                    <div class="collection-list-item collection-list-masonry halo-item{% if forloop.index > limit and infinite_scroll %} d-none{% endif %}{% if settings.banner_animation == 'effect_fade_up' %} scroll-trigger animate--slide-in{% endif %}">
+                        {% render 'list-collection-item',
+                            collection: collection,
+                            type: type,
+                            image_ratio: image_ratio,
+                            portrait_aspect_ratio: portrait_aspect_ratio,
+                            show_collection_title: show_collection_title,
+                            show_collection_product_count: show_collection_product_count,
+                            align: align,
+                            limit_content_des: limit_content_des,
+                            button: button,
+                            button_style: button_style
+                        %}
+                        </div>
+                {%- endif -%}
+            {%- endfor -%}
+        {%- else -%}
+            {%- for block in section.blocks -%}{% comment %}start BSS Commerce Hide Price{% endcomment %}{% assign bsshp = product | default: prod | default: item | default: recommendation %}{% assign collec = 0 %}{% assign collec_id_custom = 0 %}{% if collection %}{% assign collec = collection %}{% elsif block.settings.collection %}{% assign collec = block.settings.collection %}{% else if section.settings.collection %}{% assign collec = section.settings.collection %}{% endif %}{% capture hide_product %}{% render 'bsscommerce-hide-product', product: bsshp, collection: collec, collec_id_custom: collec_id_custom %}{% endcapture %}{% if hide_product contains "true" %}{{ hide_product | strip | replace: "true", "" }}{% continue %}{% endif %}{% comment %}end BSS Commerce Hide Price{% endcomment %}
+                {% if block.type == 'collection' %}
+                    {% assign collection = collections[block.settings.collection] %}
+                    <div class="collection-list-item collection-list-masonry halo-item{% if forloop.index > limit and infinite_scroll %} d-none{% endif %}{% if settings.banner_animation == 'effect_fade_up' %} scroll-trigger animate--slide-in{% endif %}">
+                        {% render 'list-collection-item',
+                            collection: collection,
+                            block: block,
+                            type: type,
+                            image_ratio: image_ratio,
+                            portrait_aspect_ratio: portrait_aspect_ratio,
+                            show_collection_title: show_collection_title,
+                            show_collection_product_count: show_collection_product_count,
+                            align: align,
+                            limit_content_des: limit_content_des,
+                            button: button,
+                            button_style: button_style
+                        %}
+                    </div>
+                {%- endif -%}
+            {%- endfor -%}
+        {%- endif -%}
+    </div>
+    {%- if infinite_scroll -%}
+        <div class="collection-infinite-scroll text-center{% if settings.banner_animation == 'effect_fade_up' %} scroll-trigger animate--slide-in{% endif %}" data-collection-infinite>
+            <a class="button button--secondary">
+                <span>{{button_show_more}}</span>
+            </a>
+        </div>
+    {%- endif -%}
+</div>
