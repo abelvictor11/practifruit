@@ -5,10 +5,12 @@
          {% assign customer_matched_tags_array = customer_matched_tags | split: "||" %}
   
   Dentro del loop de productos:
-    {% assign product_tags_lower = product.tags | join: ',' | downcase %}
+    {% assign product_tags_lower = product.tags | join: '|||' | downcase | prepend: '|||' | append: '|||' %}
     {% assign product_tag_match = false %}
     {% for ctag in customer_matched_tags_array %}
-      {% if product_tags_lower contains ctag %}
+      {% assign ctag_delimited = '|||' | append: ctag | append: '|||' %}
+
+      {% if product_tags_lower contains ctag_delimited %}
         {% assign product_tag_match = true %}
         {% break %}
       {% endif %}
@@ -16,17 +18,19 @@
     {% if product_tag_match %} ... mostrar producto ... {% endif %}
 {% endcomment %}
 {%- if customer -%}
-  {%- assign customer_tags_lower = customer.tags | join: ',' | downcase -%}
   {%- assign allowed_tags = "qbano,sr wok,fogón prendido,café gourmet,sandwich gourmet,hatoviejo,frisby & wingz,chorizo llanero,chorizo la caserita envigadeña,morcilla la gustosita,tres trigos,crystal,ava,tubi" | split: "," -%}
   {%- assign matched = "" -%}
-  {%- for tag in allowed_tags -%}
-    {%- if customer_tags_lower contains tag -%}
-      {%- if matched == "" -%}
-        {%- assign matched = tag -%}
-      {%- else -%}
-        {%- assign matched = matched | append: "||" | append: tag -%}
+  {%- for ctag in customer.tags -%}
+    {%- assign ctag_lower = ctag | downcase -%}
+    {%- for atag in allowed_tags -%}
+      {%- if ctag_lower == atag -%}
+        {%- if matched == "" -%}
+          {%- assign matched = atag -%}
+        {%- else -%}
+          {%- assign matched = matched | append: "||" | append: atag -%}
+        {%- endif -%}
       {%- endif -%}
-    {%- endif -%}
+    {%- endfor -%}
   {%- endfor -%}
   {{- matched -}}
 {%- endif -%}

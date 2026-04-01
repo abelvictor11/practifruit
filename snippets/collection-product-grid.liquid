@@ -234,10 +234,12 @@
                                 "
                             >
                                 {%- for product in collection.products -%}{% comment %}start BSS Commerce Hide Price{% endcomment %}{% assign bsshp = product | default: prod | default: item | default: recommendation %}{% assign collec = 0 %}{% assign collec_id_custom = 0 %}{% if collection %}{% assign collec = collection %}{% elsif block.settings.collection %}{% assign collec = block.settings.collection %}{% else if section.settings.collection %}{% assign collec = section.settings.collection %}{% endif %}{% capture hide_product %}{% render 'bsscommerce-hide-product', product: bsshp, collection: collec, collec_id_custom: collec_id_custom %}{% endcapture %}{% if hide_product contains "true" %}{{ hide_product | strip | replace: "true", "" }}{% continue %}{% endif %}{% comment %}end BSS Commerce Hide Price{% endcomment %}
-                                    {% assign product_tags_lower = product.tags | join: ',' | downcase %}
+                                    {% assign product_tags_lower = product.tags | join: '|||' | downcase | prepend: '|||' | append: '|||' %}
                                     {% assign product_tag_match = false %}
                                     {% for ctag in customer_matched_tags_array %}
-                                      {% if product_tags_lower contains ctag %}
+                                      {% assign ctag_delimited = '|||' | append: ctag | append: '|||' %}
+
+                                      {% if product_tags_lower contains ctag_delimited %}
                                         {% assign product_tag_match = true %}
                                         {% break %}
                                       {% endif %}
